@@ -360,6 +360,25 @@ def pending():
         '(confidential: HR only, FICTIONAL)')
 
 
+def reporting():
+    """Balance sheet presentation: Tryton shows a balance-sheet type as a
+    positive asset amount only when its "assets" flag is set; the chart
+    template leaves it unset on Assets, Current Assets, Cash... so those
+    totals were displayed with a negative sign. Configuration only (no
+    ledger data changes); template_override keeps it on chart updates."""
+    Type = M('account.account.type', FM)
+    root = one('account.account.type', [('name', '=', 'Assets'),
+            ('statement', '=', 'balance'), ('parent.parent', '=', None)], FM)
+    fix = Type.find([('parent', 'child_of', [root.id]),
+            ('assets', '=', False)])
+    for t in fix:
+        t.assets = True
+        t.template_override = True
+    Type.save(fix)
+    log(f'Balance sheet: "assets" display flag set on {len(fix)} asset '
+        'account types by Finance Manager')
+
+
 def dashboards():
     Act = M('ir.action.act_window')
     Dash = M('dashboard.action')
@@ -388,6 +407,10 @@ def dashboards():
         domain = PYSONEncoder().encode(ast.literal_eval(domain))
         act = found[0] if found else Act(name=name, res_model=model)
         act.domain = domain
+        # Sao 8.0 dashboards ignore the action domain (upstream bug: board.js
+        # never passes it to the Screen; the desktop client does), but they
+        # apply search_value, so the same filter is set there too.
+        act.search_value = domain
         act.usage = 'dashboard'
         act.save()
         acts[key] = act
@@ -400,7 +423,7 @@ def dashboards():
         'demo_budget_officer': ['budgets'],
         'demo_procurement': ['po', 'req_wait'],
         'demo_field_officer': ['req_mine'],
-        'demo_management': ['budgets', 'receivable', 'inv_wait'],
+        'demo_management': ['budgets', 'receivable', 'inv_wait', 'inv_unpaid'],
         'demo_auditor': ['logs', 'inv_unpaid'],
         }
     for login, keys in layout.items():
@@ -410,7 +433,7 @@ def dashboards():
         for seq, key in enumerate(keys):
             Dash(user=user, act_window=acts[key], sequence=seq).save()
         user = User(user.id)
-        user.dashboard_layout = 'square'
+        user.dashboard_layout = 'stack_top'
         user.save()
     log(f'Dashboards configured for {len(layout)} demo users '
         f'({len(defs)} saved views)')
@@ -422,7 +445,7 @@ def main():
     ap.add_argument('-d', dest='database', required=True)
     ap.add_argument('--i-understand-this-is-a-demo', action='store_true')
     ap.add_argument('--only', choices=['rates', 'history', 'pending',
-            'dashboards'])
+            'reporting', 'dashboards'])
     a = ap.parse_args()
     if not a.i_understand_this_is_a_demo or 'prod' in a.database.lower():
         sys.exit('Refusing: demonstration data only.')
@@ -430,7 +453,7 @@ def main():
     cfg('root')                      # builds every user's config at once
     pconfig._CONFIG.current = CFG['root']  # default config = root
     steps = {'rates': rates, 'history': history, 'pending': pending,
-        'dashboards': dashboards}
+        'reporting': reporting, 'dashboards': dashboards}
     for name, fn in steps.items():
         if a.only in (None, name):
             fn()

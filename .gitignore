@@ -1,0 +1,13 @@
+# E-CASS assessment: local-only material that must never be committed.
+# (Upstream Tryton uses .hgignore; this file only adds E-CASS exclusions.)
+/delivery/
+DEMO_USER_CREDENTIALS*.txt
+**/demo_users*.txt
+**/test_users*.txt
+*.pass
+*.dump
+*.dump.enc
+*.pem
+*.key
+.env
+!.env.example

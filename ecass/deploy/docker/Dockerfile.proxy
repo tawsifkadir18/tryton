@@ -1,0 +1,4 @@
+# Caddy 2 (official Alpine image) with current Alpine security updates.
+# The Caddyfile is mounted read-only by compose.yml.
+FROM caddy:2-alpine
+RUN apk upgrade --no-cache

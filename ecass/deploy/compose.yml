@@ -36,7 +36,10 @@ x-tryton: &tryton
 
 services:
   db:
-    image: postgres:16-alpine
+    image: ${ECASS_DB_IMAGE:-ecass-postgres:16}
+    build:
+      context: docker
+      dockerfile: Dockerfile.postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-tryton}
       POSTGRES_PASSWORD_FILE: /run/secrets/db_password
@@ -94,7 +97,10 @@ services:
       retries: 3
 
   proxy:
-    image: caddy:2-alpine
+    image: ${ECASS_PROXY_IMAGE:-ecass-caddy:2}
+    build:
+      context: docker
+      dockerfile: Dockerfile.proxy
     environment:
       ECASS_DOMAIN: ${ECASS_DOMAIN:-localhost}
     ports:

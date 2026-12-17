@@ -124,6 +124,7 @@ class InvoiceLine(metaclass=PoolMeta):
 # --- C3 : evidence lock -----------------------------------------------------
 
 class _EvidenceLockMixin:
+    __slots__ = ()
     _evidence_free_fields = set()
 
     @classmethod

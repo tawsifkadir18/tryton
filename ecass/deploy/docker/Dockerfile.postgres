@@ -1,0 +1,3 @@
+# PostgreSQL 16 (official Alpine image) with current Alpine security updates.
+FROM postgres:16-alpine
+RUN apk upgrade --no-cache

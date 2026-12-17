@@ -16,7 +16,15 @@ RUN npm pack "tryton-sao@${SAO_VERSION}" --silent \
     && mkdir sao && tar xzf tryton-sao-*.tgz -C sao --strip-components=1 \
     && rm -rf sao/tests sao/*.md \
     && cd sao && npm install --omit=dev --legacy-peer-deps --ignore-scripts --no-audit --no-fund --silent \
-    && test -f node_modules/jquery/dist/jquery.js
+    && test -f node_modules/jquery/dist/jquery.js \
+    && mkdir runtime_modules \
+    && for m in billboard.js bootstrap d3 fullcalendar gettext.js jquery moment \
+                mousetrap papaparse sortablejs; do \
+         cp -r "node_modules/$m" runtime_modules/; done \
+    && rm -rf node_modules && mv runtime_modules node_modules
+# Only the 10 libraries index.html/dist load are kept: sao's package.json also
+# lists build tools (grunt, glob...) as dependencies; they are never loaded by
+# the browser and would otherwise be published under the web root.
 
 # --- Stage 2: runtime -------------------------------------------------------
 FROM python:${PYTHON_VERSION}-slim AS runtime
@@ -35,9 +43,23 @@ RUN apt-get update \
        fi \
     && rm -rf /var/lib/apt/lists/*
 
+# Security updates for the Debian base (kept as a separate, small layer so it
+# can be refreshed by rebuilding with --no-cache or --pull).
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY deploy/docker/requirements.txt /tmp/requirements.txt
-RUN pip install -r /tmp/requirements.txt && rm /tmp/requirements.txt \
-    && pip freeze > /opt/ecass-pip-freeze.txt
+RUN pip install -r /tmp/requirements.txt && rm /tmp/requirements.txt
+# Patched transitive/tooling packages (Trivy findings, Dec 2026); compatible
+# minor/patch releases only.
+COPY deploy/docker/security-constraints.txt /tmp/security-constraints.txt
+RUN pip install --upgrade -r /tmp/security-constraints.txt \
+    && rm /tmp/security-constraints.txt \
+    && pip check \
+    && pip freeze > /opt/ecass-pip-freeze.txt \
+    && python -m pip uninstall -y pip
+# pip itself is removed from the runtime image: it is only needed at build
+# time and vendors its own (older) urllib3/msgpack/setuptools copies.
 
 # E-CASS controls module, installed as a Tryton module
 COPY modules/ecass_controls /tmp/ecass_controls

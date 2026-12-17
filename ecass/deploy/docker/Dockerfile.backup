@@ -1,6 +1,6 @@
 # Backup sidecar: scheduled encrypted pg_dump + filestore archive.
 FROM postgres:16-alpine
-RUN apk add --no-cache openssl tar \
+RUN apk upgrade --no-cache && apk add --no-cache openssl tar \
     && mkdir -p /backups
 COPY backup.sh restore.sh backup-entrypoint.sh /usr/local/bin/
 RUN chmod 0755 /usr/local/bin/backup.sh /usr/local/bin/restore.sh /usr/local/bin/backup-entrypoint.sh
