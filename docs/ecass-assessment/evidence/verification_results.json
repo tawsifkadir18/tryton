@@ -1,0 +1,234 @@
+[
+ {
+  "id": "T01",
+  "title": "Balanced manual journal: maker-checker posting",
+  "expected": "Draft after the maker clicks Post (rule needs 2 distinct users); posted after a second user clicks",
+  "actual": "after maker=draft, maker again=draft, after checker=posted, number=30",
+  "status": "PASS",
+  "evidence": "ir.model.button.rule number_user=2"
+ },
+ {
+  "id": "T02",
+  "title": "Unbalanced journal entry is rejected at posting",
+  "expected": "Server raises \"you must balance all its lines\" and move stays draft",
+  "actual": "state=draft; error=\"To post move \"(78)\", you must balance all its lines debits and credits.\"",
+  "status": "PASS",
+  "evidence": "account/move.py Move.post SUM(debit-credit)"
+ },
+ {
+  "id": "T03",
+  "title": "Posted entries cannot be edited or deleted",
+  "expected": "Write and delete on a posted move are refused by the server",
+  "actual": "write refused: You are not allowed to modify the field \"Description\" in record \"30\" of \"Account Move\".; delete refused: You cannot modify posted move \"30\".",
+  "status": "PASS",
+  "evidence": "Move.check_modification"
+ },
+ {
+  "id": "T04",
+  "title": "Reversal of a posted entry (and whether maker-checker applies to the reversal)",
+  "expected": "Reversing move created and linked; ideally it should need a 2nd user",
+  "actual": "reversal move found=True, state=posted; reversal POSTED by a single user: maker-checker rule on account.move/post is bypassed by the cancel wizard",
+  "status": "PASS",
+  "evidence": "account/move.py CancelMoves.transition_cancel"
+ },
+ {
+  "id": "T04b",
+  "title": "SoD gap: reversal bypasses 2-user posting rule",
+  "expected": "Reversal of a posted entry should require a second user",
+  "actual": "reversal POSTED by a single user: maker-checker rule on account.move/post is bypassed by the cancel wizard",
+  "status": "GAP-CONFIRMED",
+  "evidence": "Wizard transition calls Move.post without the button-rule path"
+ },
+ {
+  "id": "T05",
+  "title": "Supplier invoice: create, approve (2 levels), pay",
+  "expected": "Maker cannot post; FM posts <5,000; invoice paid via payment method",
+  "actual": "after maker post=validated; after FM post+pay=paid; number=10",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "T06",
+  "title": "Bank reconciliation via bank statement",
+  "expected": "Posted statement reconciles the open supplier invoice",
+  "actual": "statement=posted, invoice=paid, payable line reconciled=True",
+  "status": "PASS",
+  "evidence": "account_statement"
+ },
+ {
+  "id": "T07",
+  "title": "Multi-currency SSP invoice: realised FX difference",
+  "expected": "10,800,000 SSP booked at 4,150 (2,602.41 USD), paid at 4,600 (2,347.83 USD); difference posted to 6.2.1",
+  "actual": "payable credit=2602.41 USD, second currency=-10800000.00 SSP, FX account 6.2.1 balance (debit-credit)=-254.58",
+  "status": "PASS",
+  "evidence": "account.move.line second_currency"
+ },
+ {
+  "id": "T08",
+  "title": "New exchange rate does not alter posted transactions",
+  "expected": "Posted USD amounts and original SSP amounts unchanged after adding a rate on the same date",
+  "actual": "lines identical=True (2 lines)",
+  "status": "PASS",
+  "evidence": "amounts stored on move lines at posting"
+ },
+ {
+  "id": "T08b",
+  "title": "Rate maintenance restricted to currency administrators",
+  "expected": "Finance users without the Currency Administration group cannot change rates",
+  "actual": "edit refused for fin.manager: You are not allowed to access \"Currency Rate\".",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "T08c",
+  "title": "Historical rate can be overwritten by a currency administrator",
+  "expected": "RFQ 5.8: historical rates must not be overwritten",
+  "actual": "1 Mar SSP rate overwritten=True (reverted); no version history",
+  "status": "GAP-CONFIRMED",
+  "evidence": "currency.currency.rate: no _history; posted moves unaffected (T08)"
+ },
+ {
+  "id": "T09",
+  "title": "Trial balance and statement integrity",
+  "expected": "Total debits = total credits; Assets = Liabilities + Net assets + current surplus",
+  "actual": "posted debits=641363.69 credits=641363.69; balance-sheet net=181863.30, income-statement net=-181863.30; groups=Assets:281963.30, Equity / capital:-96500, Liabilities:-3600.00, Equity / capital:-181863.30",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "T10",
+  "title": "Generate Trial Balance / General Ledger / Balance Sheet reports (ODT) and convert to PDF/XLSX",
+  "expected": "ODT always; PDF/XLSX if LibreOffice convert_command works",
+  "actual": "account.trial_balance=odt:13023B; account.general_ledger=odt:27657B; pdf->pdf:309327B; xlsx->odt:13022B -> XLSX NOT produced: financial report templates are text documents (.fodt) which cannot be converted to a spreadsheet; Excel needs list-view CSV export or new .fods templates",
+  "status": "PARTIAL",
+  "evidence": "files in /Users/tawsifabdulkadir/tryton/docs/ecass-assessment/evidence"
+ },
+ {
+  "id": "T11",
+  "title": "Project/grant expenditure and Budget-vs-Actual by budget line",
+  "expected": "Analytic balances per grant; analytic budget shows actual & %",
+  "actual": "GR-FCF-01 balance=124446.13; CORE/ADM: budget 60000 actual 11450.00 (19.1%); GR-FCF-01/BL1: budget 90000 actual 9000.00 (10.0%); GR-FCF-01/BL2: budget 30000 actual 720.00 (2.4%); GR-FCF-01/BL3: budget 95000 actual 11350.00 (12.0%); GR-FCF-01/BL4: budget 45000 actual 4483.87 (10.0%); GR-FCF-01/BL5: budget 16000 actual 0.00 (0.0%); GR-GHF-02/BL1: budget 45000 actual 4500.00 (10.0%); GR-GHF-02/BL2: budget 12000 actual 2602.41 (21.7%)",
+  "status": "PASS",
+  "evidence": "analytic_budget (report only)"
+ },
+ {
+  "id": "T12",
+  "title": "Budget enforcement: posting beyond the approved budget line",
+  "expected": "RFQ 5.4: transaction should be blocked unless an override is recorded",
+  "actual": "invoice of 20,000 against BL4 budget 8000: state=posted; utilisation now 250% - no block, no warning",
+  "status": "GAP-CONFIRMED",
+  "evidence": "account_budget/analytic_budget have no posting check"
+ },
+ {
+  "id": "T13",
+  "title": "Role restrictions enforced server-side",
+  "expected": "Unauthorised users are refused create/write; read-only where intended",
+  "actual": "prog.manager create account.move: refused (AccessError); auditor create account.move: refused (AccessError); auditor write account.invoice: refused (AccessError); fin.officer write ir.model.access: refused (AccessError); fin.officer write res.user: refused (AccessError); logistics write account.fiscalyear: refused (AccessError); auditor read refused (AccessError); prog.manager read refused (AccessError)",
+  "status": "PASS",
+  "evidence": "ir.model.access groups; users without accounting groups cannot even read journal entries -> an auditor role needs a custom read-only group"
+ },
+ {
+  "id": "T14",
+  "title": "Approval limit: FM alone cannot post 12,000 invoice",
+  "expected": "stays validated until ED clicks",
+  "actual": "state=validated",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "T14b",
+  "title": "SoD: maker = checker (FM creates and posts own 900 invoice)",
+  "expected": "should be refused by SoD policy",
+  "actual": "state=posted",
+  "status": "GAP-CONFIRMED",
+  "evidence": "button rules count distinct users, not creator vs approver"
+ },
+ {
+  "id": "T14c",
+  "title": "SoD: one user holding FM+ED roles completes both approval levels alone",
+  "expected": "should require two different people",
+  "actual": "state=posted",
+  "status": "GAP-CONFIRMED",
+  "evidence": "each rule is evaluated independently on the same click"
+ },
+ {
+  "id": "T15",
+  "title": "Supporting documents: upload, retrieve, access control",
+  "expected": "Attachment linked to invoice is retrievable byte-for-byte; access follows the linked record",
+  "actual": "roundtrip identical=True; unscoped attachment search refused (AccessError); auditor scoped search refused (AccessError); auditor delete refused (AccessError)",
+  "status": "PASS",
+  "evidence": "ir.attachment, filestore"
+ },
+ {
+  "id": "T15b",
+  "title": "Supporting evidence on a POSTED invoice can be deleted",
+  "expected": "RFQ 5.13/5.14: evidence must remain retrievable for audit",
+  "actual": "fin.officer could delete attachment of a POSTED invoice",
+  "status": "GAP-CONFIRMED",
+  "evidence": "ir.attachment has no lock tied to the posted state of its resource"
+ },
+ {
+  "id": "T16",
+  "title": "Duplicate supplier invoice detection",
+  "expected": "Same supplier + reference raises a warning",
+  "actual": "InvoiceSimilarWarning: The invoice \"[SGH-551]\" is similar to invoice \"4 [SGH-551]\". (warning can be acknowledged and bypassed by the user; not a hard block)",
+  "status": "PASS",
+  "evidence": "account_invoice _check_similar"
+ },
+ {
+  "id": "T17",
+  "title": "Period close / reopen / posting into closed period",
+  "expected": "Posting into a closed period refused; reopen restricted to accounting administrators",
+  "actual": "FM close -> closed; create in closed period refused: The value \"2026-01\" for field \"Period\" in record \"(90)\" of \"Account Move\" is not valid according to its domain.; fin.officer reopen refused (AccessError); FM reopen -> open (no reason/approval captured)",
+  "status": "PASS",
+  "evidence": "account.period workflow; lock is irreversible"
+ },
+ {
+  "id": "T18",
+  "title": "Audit trail: who did what and when",
+  "expected": "ir.model.log has user + timestamp for button clicks and writes",
+  "actual": "6 log rows: 10:56:52 fin.manager transition state:paid | 10:56:51 fin.manager wizard account.invoice.pay:choice | 10:56:51 fin.manager button pay | 10:56:51 fin.manager button post | 10:56:50 fin.officer transition state:validated | 10:56:50 fin.officer button validate_invoice; approval clicks: ['fin.officer', 'fin.manager']; NOTE: write events store field names only, not old/new values",
+  "status": "PASS",
+  "evidence": "ir.model.log"
+ },
+ {
+  "id": "T19",
+  "title": "Fixed asset register and depreciation",
+  "expected": "Running asset with depreciation posted and donor dimensions",
+  "actual": "1 value=38000.00 posted lines=9 accumulated=4483.87 analytic=['A1.1', 'LOG', 'FCF', 'R-DIR', 'BOR', 'GR-FCF-01/BL4']; method options: linear only; no custodian/location/serial fields",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "T20",
+  "title": "HTTP auth: session cookie flags, wrong password, brute force",
+  "expected": "401 on bad password; HttpOnly+SameSite cookie; 429 after repeated failures",
+  "actual": "login=200; cookie flags=['HttpOnly', 'SameSite=Strict'] (Secure absent on plain HTTP); bad-login codes=[401, 401, 401, 401, 401, 401, 429]",
+  "status": "PASS",
+  "evidence": "trytond/security.py LoginAttempt"
+ },
+ {
+  "id": "T21",
+  "title": "Password policy and deactivated account",
+  "expected": "Short password refused; inactive user cannot log in",
+  "actual": "short password refused: The password must have at least 12 characters.; active login=200; deactivated login=401",
+  "status": "PASS",
+  "evidence": "[password] length=12"
+ },
+ {
+  "id": "T22",
+  "title": "Injection and IDOR probes over JSON-RPC",
+  "expected": "SQL injection strings treated as data; invalid field names rejected; no access to other users' sessions/passwords",
+  "actual": "value injection -> 0 rows; field-name injection rejected ([\"'name; DROP TABLE party_party;--'\", \"\"]); read password_hash refused ([\"UserError\", [\"You are trying to read records \\\"1\\\" of \\\"Us); ir.session search refused (HTTP 403); write admin password refused ([\"UserError\", [\"You are not allowed to access \\\"Us)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "T23",
+  "title": "Backup and restore of the isolated database",
+  "expected": "pg_dump/pg_restore round-trip preserves row counts and trial balance",
+  "actual": "source=91|712363.69|712353.69 restored=91|712363.69|712353.69 dump=1736822B; attachments in filestore must be backed up separately",
+  "status": "PASS",
+  "evidence": "pg_dump -Fc / pg_restore"
+ }
+]

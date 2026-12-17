@@ -1,0 +1,6 @@
+delivery/
+deploy/secrets/
+deploy/backups/
+deploy/.env
+**/__pycache__
+**/*.pyc

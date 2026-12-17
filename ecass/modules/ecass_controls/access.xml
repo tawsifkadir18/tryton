@@ -1,0 +1,423 @@
+<?xml version="1.0"?>
+<!-- This file is part of the E-CASS Tryton configuration (GPL-3.0-or-later). -->
+<tryton>
+    <data>
+        <record model="res.group" id="group_auditor">
+            <field name="name">E-CASS Auditor (read-only)</field>
+        </record>
+        <record model="res.group" id="group_management">
+            <field name="name">E-CASS Management (read-only reporting)</field>
+        </record>
+        <record model="res.group" id="group_invoice_approver">
+            <field name="name">E-CASS Invoice Approver</field>
+        </record>
+        <record model="res.group" id="group_field_office">
+            <field name="name">E-CASS Field Office (own requisitions)</field>
+        </record>
+        <record model="ir.model.access" id="access_invoice_approver">
+            <field name="model">account.invoice</field>
+            <field name="group" ref="group_invoice_approver"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_party_party">
+            <field name="model">party.party</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_party_party_party_group_party_admin">
+            <field name="model">party.party</field>
+            <field name="group" ref="party.group_party_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_party_party_purchase_group_purchase">
+            <field name="model">party.party</field>
+            <field name="group" ref="purchase.group_purchase"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_party_party_company_group_employee_admin">
+            <field name="model">party.party</field>
+            <field name="group" ref="company.group_employee_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_party_party_account_group_account_admin">
+            <field name="model">party.party</field>
+            <field name="group" ref="account.group_account_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_party_address">
+            <field name="model">party.address</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_party_address_party_group_party_admin">
+            <field name="model">party.address</field>
+            <field name="group" ref="party.group_party_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_party_address_purchase_group_purchase">
+            <field name="model">party.address</field>
+            <field name="group" ref="purchase.group_purchase"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_party_address_company_group_employee_admin">
+            <field name="model">party.address</field>
+            <field name="group" ref="company.group_employee_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_party_address_account_group_account_admin">
+            <field name="model">party.address</field>
+            <field name="group" ref="account.group_account_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_party_contact_mechanism">
+            <field name="model">party.contact_mechanism</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_party_contact_mechanism_party_group_party_admin">
+            <field name="model">party.contact_mechanism</field>
+            <field name="group" ref="party.group_party_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_party_contact_mechanism_purchase_group_purchase">
+            <field name="model">party.contact_mechanism</field>
+            <field name="group" ref="purchase.group_purchase"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_party_contact_mechanism_company_group_employee_admin">
+            <field name="model">party.contact_mechanism</field>
+            <field name="group" ref="company.group_employee_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_party_contact_mechanism_account_group_account_admin">
+            <field name="model">party.contact_mechanism</field>
+            <field name="group" ref="account.group_account_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_party_identifier">
+            <field name="model">party.identifier</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_party_identifier_party_group_party_admin">
+            <field name="model">party.identifier</field>
+            <field name="group" ref="party.group_party_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_party_identifier_purchase_group_purchase">
+            <field name="model">party.identifier</field>
+            <field name="group" ref="purchase.group_purchase"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_party_identifier_company_group_employee_admin">
+            <field name="model">party.identifier</field>
+            <field name="group" ref="company.group_employee_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_party_identifier_account_group_account_admin">
+            <field name="model">party.identifier</field>
+            <field name="group" ref="account.group_account_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_analytic_account_entry">
+            <field name="model">analytic.account.entry</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_analytic_account_entry_account_group_account">
+            <field name="model">analytic.account.entry</field>
+            <field name="group" ref="account.group_account"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_analytic_account_entry_purchase_group_purchase">
+            <field name="model">analytic.account.entry</field>
+            <field name="group" ref="purchase.group_purchase"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_analytic_account_entry_purchase_requisition_group_purchase_requisition">
+            <field name="model">analytic.account.entry</field>
+            <field name="group" ref="purchase_requisition.group_purchase_requisition"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_analytic_account_entry_purchase_request_group_purchase_request">
+            <field name="model">analytic.account.entry</field>
+            <field name="group" ref="purchase_request.group_purchase_request"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_account_account_deferral">
+            <field name="model">account.account.deferral</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_account_account_deferral_account_group_account_admin">
+            <field name="model">account.account.deferral</field>
+            <field name="group" ref="account.group_account_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.model.access" id="access_account_account_type_template">
+            <field name="model">account.account.type.template</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_delete" eval="False"/>
+        </record>
+        <record model="ir.model.access" id="access_account_account_type_template_account_group_account_admin">
+            <field name="model">account.account.type.template</field>
+            <field name="group" ref="account.group_account_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_delete" eval="True"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_act_balance_non_deferral_account_group_account_admin">
+            <field name="action" ref="account.act_balance_non_deferral"/>
+            <field name="group" ref="account.group_account_admin"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_act_cancel_moves_account_group_account">
+            <field name="action" ref="account.act_cancel_moves"/>
+            <field name="group" ref="account.group_account"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_act_create_periods_account_group_account_admin">
+            <field name="action" ref="account.act_create_periods"/>
+            <field name="group" ref="account.group_account_admin"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_act_general_ledger_account_party_open_account_group_account">
+            <field name="action" ref="account.act_general_ledger_account_party_open"/>
+            <field name="group" ref="account.group_account"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_act_general_ledger_account_party_open_group_auditor">
+            <field name="action" ref="account.act_general_ledger_account_party_open"/>
+            <field name="group" ref="group_auditor"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_act_general_ledger_account_party_open_group_management">
+            <field name="action" ref="account.act_general_ledger_account_party_open"/>
+            <field name="group" ref="group_management"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_act_group_lines_wizard_account_group_account">
+            <field name="action" ref="account.act_group_lines_wizard"/>
+            <field name="group" ref="account.group_account"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_act_move_template_create_account_group_account">
+            <field name="action" ref="account.act_move_template_create"/>
+            <field name="group" ref="account.group_account"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_act_open_journal_account_group_account">
+            <field name="action" ref="account.act_open_journal"/>
+            <field name="group" ref="account.group_account"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_act_reconcile_account_group_account">
+            <field name="action" ref="account.act_reconcile"/>
+            <field name="group" ref="account.group_account"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_act_reconcile_lines_account_group_account">
+            <field name="action" ref="account.act_reconcile_lines"/>
+            <field name="group" ref="account.group_account"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_act_unreconcile_lines_account_group_account">
+            <field name="action" ref="account.act_unreconcile_lines"/>
+            <field name="group" ref="account.group_account"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_wizard_create_chart_account_group_account_admin">
+            <field name="action" ref="account.wizard_create_chart"/>
+            <field name="group" ref="account.group_account_admin"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_wizard_update_chart_account_group_account_admin">
+            <field name="action" ref="account.wizard_update_chart"/>
+            <field name="group" ref="account.group_account_admin"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_wizard_tax_test_account_group_account">
+            <field name="action" ref="account.wizard_tax_test"/>
+            <field name="group" ref="account.group_account"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_budget_wizard_budget_copy_account_budget_group_budget">
+            <field name="action" ref="account_budget.wizard_budget_copy"/>
+            <field name="group" ref="account_budget.group_budget"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_budget_wizard_budget_line_create_periods_account_budget_group_budget">
+            <field name="action" ref="account_budget.wizard_budget_line_create_periods"/>
+            <field name="group" ref="account_budget.group_budget"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_invoice_wizard_payment_term_test_account_group_account">
+            <field name="action" ref="account_invoice.wizard_payment_term_test"/>
+            <field name="group" ref="account.group_account"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_statement_act_reconcile_account_statement_group_statement">
+            <field name="action" ref="account_statement.act_reconcile"/>
+            <field name="group" ref="account_statement.group_statement"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_statement_act_reconcile_account_group_account">
+            <field name="action" ref="account_statement.act_reconcile"/>
+            <field name="group" ref="account.group_account"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_analytic_budget_wizard_budget_copy_account_budget_group_budget">
+            <field name="action" ref="analytic_budget.wizard_budget_copy"/>
+            <field name="group" ref="account_budget.group_budget"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_stock_wizard_open_product_quantities_by_warehouse_stock_group_stock">
+            <field name="action" ref="stock.wizard_open_product_quantities_by_warehouse"/>
+            <field name="group" ref="stock.group_stock"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_stock_wizard_open_product_quantities_by_warehouse_group_management">
+            <field name="action" ref="stock.wizard_open_product_quantities_by_warehouse"/>
+            <field name="group" ref="group_management"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_stock_wizard_open_product_quantities_by_warehouse_move_stock_group_stock">
+            <field name="action" ref="stock.wizard_open_product_quantities_by_warehouse_move"/>
+            <field name="group" ref="stock.group_stock"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_stock_wizard_open_product_quantities_by_warehouse_move_group_management">
+            <field name="action" ref="stock.wizard_open_product_quantities_by_warehouse_move"/>
+            <field name="group" ref="group_management"/>
+        </record>
+        <record model="ir.rule.group" id="rule_group_requisition_field_office">
+            <field name="name">Field office: own purchase requisitions</field>
+            <field name="model">purchase.requisition</field>
+            <field name="global_p" eval="False"/>
+            <field name="default_p" eval="False"/>
+        </record>
+        <record model="ir.rule" id="rule_requisition_field_office">
+            <field name="domain"
+                eval="[('employee', 'in', Eval('employees', []))]"
+                pyson="1"/>
+            <field name="rule_group" ref="rule_group_requisition_field_office"/>
+        </record>
+        <record model="ir.rule.group-res.group" id="rule_group_requisition_field_office_group">
+            <field name="rule_group" ref="rule_group_requisition_field_office"/>
+            <field name="group" ref="group_field_office"/>
+        </record>
+        <record model="ir.ui.menu-res.group" id="menu_account_menu_account_group_auditor">
+            <field name="menu" ref="account.menu_account"/>
+            <field name="group" ref="group_auditor"/>
+        </record>
+        <record model="ir.ui.menu-res.group" id="menu_account_menu_account_group_management">
+            <field name="menu" ref="account.menu_account"/>
+            <field name="group" ref="group_management"/>
+        </record>
+        <record model="ir.ui.menu-res.group" id="menu_account_menu_account_configuration_group_auditor">
+            <field name="menu" ref="account.menu_account_configuration"/>
+            <field name="group" ref="group_auditor"/>
+        </record>
+        <record model="ir.ui.menu-res.group" id="menu_account_budget_menu_budget_group_auditor">
+            <field name="menu" ref="account_budget.menu_budget"/>
+            <field name="group" ref="group_auditor"/>
+        </record>
+        <record model="ir.ui.menu-res.group" id="menu_account_budget_menu_budget_group_management">
+            <field name="menu" ref="account_budget.menu_budget"/>
+            <field name="group" ref="group_management"/>
+        </record>
+        <record model="ir.ui.menu-res.group" id="menu_purchase_menu_purchase_group_auditor">
+            <field name="menu" ref="purchase.menu_purchase"/>
+            <field name="group" ref="group_auditor"/>
+        </record>
+        <record model="ir.ui.menu-res.group" id="menu_purchase_menu_purchase_group_management">
+            <field name="menu" ref="purchase.menu_purchase"/>
+            <field name="group" ref="group_management"/>
+        </record>
+        <record model="ir.ui.menu-res.group" id="menu_stock_menu_stock_group_auditor">
+            <field name="menu" ref="stock.menu_stock"/>
+            <field name="group" ref="group_auditor"/>
+        </record>
+        <record model="ir.ui.menu-res.group" id="menu_stock_menu_stock_group_management">
+            <field name="menu" ref="stock.menu_stock"/>
+            <field name="group" ref="group_management"/>
+        </record>
+        <record model="ir.ui.menu-res.group" id="menu_currency_menu_currency_group_auditor">
+            <field name="menu" ref="currency.menu_currency"/>
+            <field name="group" ref="group_auditor"/>
+        </record>
+        <record model="ir.ui.menu-res.group" id="menu_currency_menu_currency_group_management">
+            <field name="menu" ref="currency.menu_currency"/>
+            <field name="group" ref="group_management"/>
+        </record>
+        <record model="ir.ui.menu-res.group" id="menu_document_incoming_menu_document_group_auditor">
+            <field name="menu" ref="document_incoming.menu_document"/>
+            <field name="group" ref="group_auditor"/>
+        </record>
+        <record model="ir.ui.menu-res.group" id="menu_document_incoming_menu_document_incoming_group_auditor">
+            <field name="menu" ref="document_incoming.menu_document_incoming"/>
+            <field name="group" ref="group_auditor"/>
+        </record>
+        <record model="ir.action-res.group" id="wizard_account_invoice_wizard_pay_group_account_admin">
+            <field name="action" ref="account_invoice.wizard_pay"/>
+            <field name="group" ref="account.group_account_admin"/>
+        </record>
+    </data>
+</tryton>

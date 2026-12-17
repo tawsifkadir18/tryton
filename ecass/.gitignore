@@ -1,0 +1,10 @@
+# E-CASS project: never commit credentials, secrets, backups or local state
+DEMO_USER_CREDENTIALS.txt
+delivery/DEMO_USER_CREDENTIALS.txt
+**/demo_users*.txt
+deploy/.env
+deploy/secrets/*
+!deploy/secrets/README.md
+deploy/backups/
+**/__pycache__/
+*.pyc

@@ -1,0 +1,43 @@
+# E-CASS reverse proxy. ECASS_DOMAIN=localhost -> Caddy's internal CA (local
+# testing); a real domain -> automatic Let's Encrypt certificate (ports 80
+# and 443 must be reachable from the internet, DNS must point here).
+{
+	# Optional: add "email you@example.org" here for Let's Encrypt expiry notices.
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$ECASS_DOMAIN:localhost} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		-Server
+		-X-Powered-By
+	}
+
+	# uploads (attachments) up to 50 MB
+	request_body {
+		max_size 50MB
+	}
+
+	reverse_proxy tryton:8000 {
+		header_up X-Forwarded-Proto {scheme}
+		header_down -Server
+		transport http {
+			read_timeout 300s
+		}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

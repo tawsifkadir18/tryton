@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# E-CASS Tryton production control script. Run from the deploy/ directory.
+#   ./ecassctl init-secrets      generate secrets/ (first install only)
+#   ./ecassctl build             build images
+#   ./ecassctl init-db           create + initialise the production database
+#   ./ecassctl up|down|restart|status|logs [service]
+#   ./ecassctl backup            run an encrypted backup now
+#   ./ecassctl list-backups
+#   ./ecassctl restore NAME      restore backup NAME (safety backup first)
+#   ./ecassctl update            backup -> rebuild -> migrate -> restart
+#   ./ecassctl migrate           run database migration (trytond-admin --all)
+#   ./ecassctl check             health check of every service + HTTPS
+#   ./ecassctl rollback-db       swap back the database kept by the last restore/update
+set -euo pipefail
+cd "$(dirname "$0")"
+[ -f .env ] || { echo "Missing .env (copy .env.example)"; exit 1; }
+set -a; . ./.env; set +a
+DC="docker compose --env-file .env -f compose.yml"
+DB="$ECASS_DB_NAME"; PROJECT="${COMPOSE_PROJECT_NAME:-ecass-tryton}"
+
+psql_admin() { $DC exec -T db sh -c "psql -v ON_ERROR_STOP=1 -U \$POSTGRES_USER -d postgres -Atc \"$1\""; }
+
+case "${1:-help}" in
+  init-secrets)
+    mkdir -p secrets; chmod 700 secrets
+    for s in db_password admin_password backup_passphrase; do
+      if [ -s "secrets/$s" ]; then echo "secrets/$s exists, kept"; else
+        (umask 077; openssl rand -base64 36 | tr -d '\n=/+' | cut -c1-40 > "secrets/$s"); echo "created secrets/$s"; fi
+    done
+    echo "Store secrets/backup_passphrase and secrets/admin_password in your password manager NOW." ;;
+  build) $DC build ;;
+  up) $DC up -d ;;
+  down) $DC down ;;
+  restart) $DC restart ${2:-} ;;
+  status) $DC ps ;;
+  logs) $DC logs --tail=200 -f ${2:-} ;;
+  init-db)
+    $DC up -d --wait db
+    if psql_admin "select 1 from pg_database where datname='$DB'" | grep -q 1; then
+      echo "Database $DB already exists: refusing to initialise"; exit 1; fi
+    psql_admin "create database \"$DB\" encoding 'UTF8'"
+    $DC exec -T db sh -c "psql -U \$POSTGRES_USER -d $DB -c 'create extension if not exists unaccent'"
+    MODS="$(grep -v '^#' config/modules.txt | tr '\n' ' ')"
+    $DC run --rm -T -e TRYTONPASSFILE=/run/secrets/admin_password \
+      --volume "$(pwd)/secrets/admin_password:/run/secrets/admin_password:ro" \
+      tryton sh -c "echo '${ADMIN_EMAIL:-}' | ecass-entrypoint admin --all \
+        && ecass-entrypoint admin -u $MODS --activate-dependencies \
+        && python -m trytond.modules.currency.scripts.import_currencies -d $DB \
+        && python -m trytond.modules.country.scripts.import_countries -d $DB \
+        && python /opt/ecass/scripts/setup_roles_and_controls.py -c /etc/trytond/trytond.conf -d $DB"
+    $DC up -d
+    echo "Initialised $DB. Log in as 'admin' with secrets/admin_password, create named"
+    echo "administrator accounts, then deactivate 'admin' (see deployment guide)." ;;
+  migrate)
+    $DC stop tryton cron
+    $DC run --rm -T tryton admin --all
+    $DC run --rm -T tryton python /opt/ecass/scripts/setup_roles_and_controls.py -c /etc/trytond/trytond.conf -d "$DB"
+    $DC up -d tryton cron ;;
+  backup) $DC exec -T backup /usr/local/bin/backup.sh ;;
+  list-backups) ls -lh "${BACKUP_DIR:-./backups}" ;;
+  restore)
+    NAME="${2:?usage: restore BACKUP_BASENAME (without extension)}"
+    "$0" backup
+    $DC stop tryton cron
+    TS="$(date -u +%Y%m%d%H%M%S)"
+    $DC run --rm -T --volume "${PROJECT}_filestore:/restore-fs" backup \
+      /usr/local/bin/restore.sh "$NAME" "${DB}_restore" --filestore
+    psql_admin "alter database \"$DB\" rename to \"${DB}_pre_restore_$TS\""
+    psql_admin "alter database \"${DB}_restore\" rename to \"$DB\""
+    echo "${DB}_pre_restore_$TS" > .last_db_swap
+    $DC up -d
+    echo "Restored $NAME. Previous database kept as ${DB}_pre_restore_$TS (./ecassctl rollback-db)" ;;
+  rollback-db)
+    OLD="$(cat .last_db_swap)"; TS="$(date -u +%Y%m%d%H%M%S)"
+    $DC stop tryton cron
+    psql_admin "alter database \"$DB\" rename to \"${DB}_rolled_back_$TS\""
+    psql_admin "alter database \"$OLD\" rename to \"$DB\""
+    $DC up -d; echo "Database rolled back to $OLD (failed version kept as ${DB}_rolled_back_$TS)" ;;
+  update)
+    "$0" backup
+    TS="$(date -u +%Y%m%d%H%M%S)"
+    docker image tag "${ECASS_IMAGE:-ecass-tryton:8.0}" "${ECASS_IMAGE:-ecass-tryton:8.0}-pre-$TS" 2>/dev/null || true
+    $DC build tryton
+    $DC stop tryton cron
+    psql_admin "create database \"${DB}_pre_update_$TS\" template \"$DB\""
+    echo "${DB}_pre_update_$TS" > .last_db_swap
+    $DC run --rm -T tryton admin --all
+    $DC run --rm -T tryton python /opt/ecass/scripts/setup_roles_and_controls.py -c /etc/trytond/trytond.conf -d "$DB"
+    $DC up -d
+    echo "Updated. Rollback: ./ecassctl rollback-db and retag image ${ECASS_IMAGE:-ecass-tryton:8.0}-pre-$TS" ;;
+  check)
+    $DC ps --format 'table {{.Service}}\t{{.State}}\t{{.Health}}'
+    curl -sk -o /dev/null -w "HTTPS ${ECASS_DOMAIN:-localhost}: %{http_code}\n" \
+      --resolve "${ECASS_DOMAIN:-localhost}:${HTTPS_PORT_CHECK:-443}:127.0.0.1" \
+      "https://${ECASS_DOMAIN:-localhost}:${HTTPS_PORT_CHECK:-443}/"
+    find "${BACKUP_DIR:-./backups}" -name '*.dump.enc' -mtime -2 | grep -q . \
+      && echo "backup: recent (<48h)" || echo "WARNING: no backup in the last 48h" ;;
+  *) sed -n '2,15p' "$0" ;;
+esac

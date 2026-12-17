@@ -1,0 +1,6 @@
+.env
+secrets/*
+!secrets/README.md
+backups/
+.last_db_swap
+.env.localtest
